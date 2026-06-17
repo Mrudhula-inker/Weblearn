@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn Web Basics — Login Page Example</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #222;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav .logo {
+      color: #a5b4fc;
+      font-weight: 700;
+      font-size: 15px;
+      margin-right: 16px;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 16px;
+      border-radius: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    nav button.active, nav button:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    nav .demo-btn {
+      margin-left: auto;
+      background: #6366f1;
+      color: #fff !important;
+    }
+
+    nav .demo-btn:hover { background: #4f46e5; }
+    nav .demo-btn.active { background: #4f46e5; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #fff;
+      padding: 48px 32px 40px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .hero-text h1 { font-size: 30px; margin-bottom: 8px; }
+    .hero-text p  { font-size: 15px; opacity: 0.75; line-height: 1.6; max-width: 480px; }
+
+    .hero-badge {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge.html { border-color: #f97316; color: #fdba74; }
+    .badge.css  { border-color: #3b82f6; color: #93c5fd; }
+    .badge.js   { border-color: #eab308; color: #fde047; }
+
+    /* mini login preview in hero */
+    .hero-preview {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px 28px;
+      width: 220px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      flex-shrink: 0;
+    }
+
+    .hero-preview .lp-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 14px; }
+
+    .hero-preview .lp-field {
+      background: #f1f5f9;
+      border-radius: 6px;
+      height: 30px;
+      margin-bottom: 8px;
+    }
+
+    .hero-preview .lp-btn {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 6px;
+      height: 32px;
+      margin-top: 10px;
+    }
+
+    /* ── SECTIONS ── */
+    .section { display: none; padding: 36px 24px; max-width: 900px; margin: 0 auto; }
+    .section.active { display: block; }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    .card p:last-child { margin-bottom: 0; }
+
+    /* ── CODE ── */
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    .kw  { color: #c084fc; }
+    .tag { color: #67e8f9; }
+    .attr{ color: #86efac; }
+    .val { color: #fde68a; }
+    .str { color: #fbbf24; }
+    .cm  { color: #475569; font-style: italic; }
+    .fn  { color: #38bdf8; }
+    .sel { color: #f472b6; }
+
+    /* ── STEP LABEL ── */
+    .step-label {
+      display: inline-block;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      letter-spacing: .4px;
+    }
+
+    /* ── DEMO TAB ── */
+    #tab-demo {
+      max-width: 100%;
+      padding: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: calc(100vh - 60px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #tab-demo.active {
+      display: flex;
+    }
+
+    .login-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      margin: 40px 16px;
+    }
+
+    .login-card h2 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+
+    .login-card .sub {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 28px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111827;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+    }
+
+    .form-group input.err { border-color: #ef4444; }
+
+    .err-msg {
+      font-size: 12px;
+      color: #ef4444;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .err-msg.show { display: block; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #4b5563;
+      cursor: pointer;
+    }
+
+    .remember input { width: auto; }
+
+    .forgot { font-size: 13px; color: #667eea; text-decoration: none; font-weight: 500; }
+    .forgot:hover { text-decoration: underline; }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .login-btn:hover { opacity: 0.9; }
+
+    .success-msg {
+      display: none;
+      text-align: center;
+      margin-top: 16px;
+      background: #d1fae5;
+      color: #065f46;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .success-msg.show { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="logo">WebLearn</span>
+  <button class="active" onclick="showTab('html', this)">HTML</button>
+  <button onclick="showTab('css', this)">CSS</button>
+  <button onclick="showTab('js', this)">JavaScript</button>
+  <button class="demo-btn" onclick="showTab('demo', this)">Live Demo</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-text">
+    <h1>Build a Login Page</h1>
+    <p>Learn how HTML, CSS, and JavaScript work together by building a real login page — step by step.</p>
+    <div class="hero-badge">
+      <span class="badge html">HTML — Structure</span>
+      <span class="badge css">CSS — Style</span>
+      <span class="badge js">JS — Validation</span>
+    </div>
+  </div>
+  <div class="hero-preview">
+    <div class="lp-title">Sign In</div>
+    <div class="lp-field"></div>
+    <div class="lp-field"></div>
+    <div class="lp-btn"></div>
+  </div>
+</div>
+
+<!-- ════════ HTML TAB ════════ -->
+<div class="section active" id="tab-html">
+  <p class="section-title">HTML — The Structure</p>
+  <p class="section-sub">HTML builds the skeleton of the login page. It defines the form, input fields, labels, and button — without any styling yet.</p>
+
+  <div class="card">
+    <span class="step-label">STEP 1</span>
+    <h3>Page Wrapper &amp; Card</h3>
+    <p>We wrap everything in a <code>&lt;div&gt;</code> container. This gives us something to center and style with CSS later.</p>
+    <pre><span class="tag">&lt;body&gt;</span>
+
+  <span class="cm">&lt;!-- Outer page wrapper --&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="val">"page"</span><span class="tag">&gt;</span>
+
+    <span class="cm">&lt;!-- White card box --&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="val">"card"</span><span class="tag">&gt;</span>
+
+      <span class="tag">&lt;h2&gt;</span>Welcome back<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Sign in to your account<span class="tag">&lt;/p&gt;</span>
+
+    <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+
+<span class="tag">&lt;/body&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">STEP 2</span>
+    <h3>The Form &amp; Input Fields</h3>
+    <p>A <code>&lt;form&gt;</code> holds the inputs. Each field has a <code>&lt;label&gt;</code> (for accessibility) and an <code>&lt;input&gt;</code> (where users type). The <code>type</code> attribute controls what kind of data is accepted.</p>
+    <pre><span class="tag">&lt;form</span> <span class="attr">id=</span><span class="val">"loginForm"</span><span class="tag">&gt;</span>
+
+  <span class="cm">&lt;!-- Email field --&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="val">"form-group"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="val">"email"</span><span class="tag">&gt;</span>Email address<span class="tag">&lt;/label&gt;</span>
+    <span class="tag">&lt;input</span>
+      <span class="attr">type=</span><span class="val">"email"</span>
+      <span class="attr">id=</span><span class="val">"email"</span>
+      <span class="attr">placeholder=</span><span class="val">"you@example.com"</span>
+    <span class="tag">/&gt;</span>
+    <span class="tag">&lt;span</span> <span class="attr">class=</span><span class="val">"err-msg"</span> <span class="attr">id=</span><span class="val">"emailErr"</span><span class="tag">&gt;</span>Enter a valid email.<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+
+  <span class="cm">&lt;!-- Password field --&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="val">"form-group"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="val">"password"</span><span class="tag">&gt;</span>Password<span class="tag">&lt;/label&gt;</span>
+    <span class="tag">&lt;input</span>
+      <span class="attr">type=</span><span class="val">"password"</span>
+      <span class="attr">id=</span><span class="val">"password"</span>
+      <span class="attr">placeholder=</span><span class="val">"Min 6 characters"</span>
+    <span class="tag">/&gt;</span>
+    <span class="tag">&lt;span</span> <span class="attr">class=</span><span class="val">"err-msg"</span> <span class="attr">id=</span><span class="val">"passErr"</span><span class="tag">&gt;</span>Min 6 characters.<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+
+  <span class="cm">&lt;!-- Submit button --&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr">type=</span><span class="val">"submit"</span><span class="tag">&gt;</span>Sign In<span class="tag">&lt;/button&gt;</span>
+
+<span class="tag">&lt;/form&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">KEY TAGS</span>
+    <h3>What Each Tag Does</h3>
+    <p><code>&lt;form&gt;</code> — groups all input fields together and handles submission.<br>
+    <code>&lt;label&gt;</code> — describes what the input is; clicking it focuses the input.<br>
+    <code>&lt;input type="email"&gt;</code> — text field that only accepts email format.<br>
+    <code>&lt;input type="password"&gt;</code> — text field that hides characters as dots.<br>
+    <code>&lt;button type="submit"&gt;</code> — triggers the form's submit event when clicked.</p>
+  </div>
+</div>
+
+<!-- ════════ CSS TAB ════════ -->
+<div class="section" id="tab-css">
+  <p class="section-title">CSS — The Style</p>
+  <p class="section-sub">CSS turns the plain HTML structure into a beautiful, centered login card with colors, spacing, and hover effects.</p>
+
+  <div class="card">
+    <span class="step-label">STEP 1</span>
+    <h3>Center the Page</h3>
+    <p>We use <code>display: flex</code> on the <code>body</code> to center the card both horizontally and vertically. A gradient background makes it look polished.</p>
+    <pre><span class="sel">body</span> {
+  <span class="attr">min-height</span>: <span class="val">100vh</span>;        <span class="cm">/* full screen height */</span>
+  <span class="attr">display</span>: <span class="val">flex</span>;
+  <span class="attr">align-items</span>: <span class="val">center</span>;      <span class="cm">/* center vertically */</span>
+  <span class="attr">justify-content</span>: <span class="val">center</span>;  <span class="cm">/* center horizontally */</span>
+  <span class="attr">background</span>: <span class="fn">linear-gradient</span>(<span class="val">135deg, #667eea, #764ba2</span>);
+}</pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">STEP 2</span>
+    <h3>Style the Card</h3>
+    <p>The white card uses <code>border-radius</code> for rounded corners and <code>box-shadow</code> for depth. <code>padding</code> adds breathing room inside.</p>
+    <pre><span class="sel">.card</span> {
+  <span class="attr">background</span>: <span class="val">#ffffff</span>;
+  <span class="attr">border-radius</span>: <span class="val">16px</span>;
+  <span class="attr">padding</span>: <span class="val">48px 40px</span>;
+  <span class="attr">width</span>: <span class="val">100%</span>;
+  <span class="attr">max-width</span>: <span class="val">400px</span>;
+  <span class="attr">box-shadow</span>: <span class="val">0 20px 60px rgba(0, 0, 0, 0.2)</span>;
+}</pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">STEP 3</span>
+    <h3>Style the Inputs</h3>
+    <p>Inputs get a border, padding, and a <code>:focus</code> state — so users can see which field is active. The <code>transition</code> makes the focus effect animate smoothly.</p>
+    <pre><span class="sel">input</span> {
+  <span class="attr">width</span>: <span class="val">100%</span>;
+  <span class="attr">padding</span>: <span class="val">11px 14px</span>;
+  <span class="attr">border</span>: <span class="val">1.5px solid #d1d5db</span>;
+  <span class="attr">border-radius</span>: <span class="val">8px</span>;
+  <span class="attr">font-size</span>: <span class="val">15px</span>;
+  <span class="attr">transition</span>: <span class="val">border-color 0.2s, box-shadow 0.2s</span>;
+}
+
+<span class="cm">/* Blue glow when user clicks into the field */</span>
+<span class="sel">input:focus</span> {
+  <span class="attr">border-color</span>: <span class="val">#667eea</span>;
+  <span class="attr">box-shadow</span>: <span class="val">0 0 0 3px rgba(102, 126, 234, 0.15)</span>;
+  <span class="attr">outline</span>: <span class="val">none</span>;
+}
+
+<span class="cm">/* Red border when validation fails */</span>
+<span class="sel">input.err</span> {
+  <span class="attr">border-color</span>: <span class="val">#ef4444</span>;
+}</pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">STEP 4</span>
+    <h3>Style the Button</h3>
+    <p>The button uses a gradient background matching the page. <code>width: 100%</code> makes it span the full card width. A hover effect reduces opacity slightly.</p>
+    <pre><span class="sel">button</span> {
+  <span class="attr">width</span>: <span class="val">100%</span>;
+  <span class="attr">padding</span>: <span class="val">12px</span>;
+  <span class="attr">background</span>: <span class="fn">linear-gradient</span>(<span class="val">135deg, #667eea, #764ba2</span>);
+  <span class="attr">color</span>: <span class="val">#ffffff</span>;
+  <span class="attr">border</span>: <span class="val">none</span>;
+  <span class="attr">border-radius</span>: <span class="val">8px</span>;
+  <span class="attr">font-size</span>: <span class="val">15px</span>;
+  <span class="attr">font-weight</span>: <span class="val">600</span>;
+  <span class="attr">cursor</span>: <span class="val">pointer</span>;
+  <span class="attr">transition</span>: <span class="val">opacity 0.2s</span>;
+}
+
+<span class="sel">button:hover</span> {
+  <span class="attr">opacity</span>: <span class="val">0.88</span>;
+}</pre>
+  </div>
+</div>
+
+<!-- ════════ JS TAB ════════ -->
+<div class="section" id="tab-js">
+  <p class="section-title">JavaScript — The Validation</p>
+  <p class="section-sub">JavaScript checks that the user filled in a real email and a long-enough password before letting them submit the form.</p>
+
+  <div class="card">
+    <span class="step-label">STEP 1</span>
+    <h3>Select the Elements</h3>
+    <p>Before we can do anything, we need to grab the HTML elements using <code>document.getElementById()</code>. We save them in variables for easy reuse.</p>
+    <pre><span class="cm">// Grab form elements by their id attribute</span>
+<span class="kw">const</span> form     = document.<span class="fn">getElementById</span>(<span class="str">'loginForm'</span>);
+<span class="kw">const</span> emailIn  = document.<span class="fn">getElementById</span>(<span class="str">'email'</span>);
+<span class="kw">const</span> passIn   = document.<span class="fn">getElementById</span>(<span class="str">'password'</span>);
+<span class="kw">const</span> emailErr = document.<span class="fn">getElementById</span>(<span class="str">'emailErr'</span>);
+<span class="kw">const</span> passErr  = document.<span class="fn">getElementById</span>(<span class="str">'passErr'</span>);</pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">STEP 2</span>
+    <h3>Validate Email Format</h3>
+    <p>A <strong>regular expression (regex)</strong> checks that the email has the pattern <code>something@something.something</code>. The <code>test()</code> method returns <code>true</code> or <code>false</code>.</p>
+    <pre><span class="kw">function</span> <span class="fn">isValidEmail</span>(value) {
+  <span class="cm">// Regex: must have text, @, more text, dot, more text</span>
+  <span class="kw">const</span> pattern = <span class="val">/^[^\s@]+@[^\s@]+\.[^\s@]+$/</span>;
+  <span class="kw">return</span> pattern.<span class="fn">test</span>(value);
+}
+
+<span class="fn">isValidEmail</span>(<span class="str">"alice@gmail.com"</span>); <span class="cm">// true</span>
+<span class="fn">isValidEmail</span>(<span class="str">"notanemail"</span>);      <span class="cm">// false</span></pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">STEP 3</span>
+    <h3>Show / Hide Error Messages</h3>
+    <p>A helper function adds or removes the <code>err</code> class on the input (makes it red) and shows the error message text below it.</p>
+    <pre><span class="kw">function</span> <span class="fn">setError</span>(input, errEl, hasError) {
+  <span class="cm">// toggle adds class if true, removes if false</span>
+  input.classList.<span class="fn">toggle</span>(<span class="str">'err'</span>, hasError);
+  errEl.classList.<span class="fn">toggle</span>(<span class="str">'show'</span>, hasError);
+}</pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">STEP 4</span>
+    <h3>Handle Form Submit</h3>
+    <p>We listen for the form's <code>submit</code> event. <code>e.preventDefault()</code> stops the page from reloading. We then validate both fields and either show errors or a success message.</p>
+    <pre>form.<span class="fn">addEventListener</span>(<span class="str">'submit'</span>, <span class="kw">function</span>(e) {
+  e.<span class="fn">preventDefault</span>(); <span class="cm">// stop page reload</span>
+
+  <span class="kw">const</span> emailOk = <span class="fn">isValidEmail</span>(emailIn.value);
+  <span class="kw">const</span> passOk  = passIn.value.length >= <span class="val">6</span>;
+
+  <span class="fn">setError</span>(emailIn, emailErr, !emailOk);
+  <span class="fn">setError</span>(passIn,  passErr,  !passOk);
+
+  <span class="kw">if</span> (emailOk && passOk) {
+    <span class="cm">// Both valid — show success!</span>
+    document.<span class="fn">getElementById</span>(<span class="str">'successMsg'</span>)
+      .classList.<span class="fn">add</span>(<span class="str">'show'</span>);
+  }
+});</pre>
+  </div>
+
+  <div class="card">
+    <span class="step-label">BONUS</span>
+    <h3>Real-time Inline Validation</h3>
+    <p>We also listen for <code>input</code> events so errors clear as soon as the user starts fixing them — better user experience.</p>
+    <pre>emailIn.<span class="fn">addEventListener</span>(<span class="str">'input'</span>, () => {
+  <span class="kw">if</span> (emailIn.value)
+    <span class="fn">setError</span>(emailIn, emailErr, !<span class="fn">isValidEmail</span>(emailIn.value));
+});
+
+passIn.<span class="fn">addEventListener</span>(<span class="str">'input'</span>, () => {
+  <span class="kw">if</span> (passIn.value)
+    <span class="fn">setError</span>(passIn, passErr, passIn.value.length < <span class="val">6</span>);
+});</pre>
+  </div>
+</div>
+
+<!-- ════════ DEMO TAB ════════ -->
+<div class="section" id="tab-demo">
+  <div class="login-card">
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to your account to continue</p>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+        <span class="err-msg" id="emailErr">Please enter a valid email address.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Min 6 characters" autocomplete="current-password" />
+        <span class="err-msg" id="passErr">Password must be at least 6 characters.</span>
+      </div>
+
+      <div class="row">
+        <label class="remember">
+          <input type="checkbox" /> Remember me
+        </label>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="login-btn">Sign In</button>
+    </form>
+
+    <div class="success-msg" id="successMsg">Login successful! Welcome back.</div>
+  </div>
+</div>
+
+<script>
+  /* ── TAB SWITCHING ── */
+  function showTab(name, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ── LOGIN FORM LOGIC ── */
+  const form     = document.getElementById('loginForm');
+  const emailIn  = document.getElementById('email');
+  const passIn   = document.getElementById('password');
+  const emailErr = document.getElementById('emailErr');
+  const passErr  = document.getElementById('passErr');
+
+  function isValidEmail(v) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+  }
+
+  function setError(input, errEl, hasError) {
+    input.classList.toggle('err', hasError);
+    errEl.classList.toggle('show', hasError);
+  }
+
+  emailIn.addEventListener('input', () => {
+    if (emailIn.value) setError(emailIn, emailErr, !isValidEmail(emailIn.value));
+  });
+
+  passIn.addEventListener('input', () => {
+    if (passIn.value) setError(passIn, passErr, passIn.value.length < 6);
+  });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const emailOk = isValidEmail(emailIn.value);
+    const passOk  = passIn.value.length >= 6;
+    setError(emailIn, emailErr, !emailOk);
+    setError(passIn,  passErr,  !passOk);
+    if (emailOk && passOk) {
+      document.getElementById('successMsg').classList.add('show');
+    }
+  });
+</script>
+
+</body>
+</html>
